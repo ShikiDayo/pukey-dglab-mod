@@ -1,12 +1,12 @@
 local title = "PUKEY DG-LAB"
 local source = debug.getinfo(1,"S").source:gsub("^@", ""):gsub("\\", "/")
-local dir = source:match("^(.*)/Scripts/[^/]+$") or "ue4ss/Mods/RefluxDGLab"
+local dir = source:match("^(.*)/Scripts/[^/]+$") or "ue4ss/Mods/PukeyDGLab"
 dir = dir .. "/"
 package.path = dir .. "Scripts/?.lua;" .. package.path
 
 local settings = require("settings")
 local i18n = require("i18n")
-local function log(line) print("[RefluxDGLab] " .. line .. "\n") end
+local function log(line) print("[" .. title .. "] " .. line .. "\n") end
 local game = require("game").new(log)
 local link = require("link").new(dir)
 local panel

@@ -24,7 +24,7 @@ BOOL WINAPI DllMain(HINSTANCE dll, DWORD reason, LPVOID reserved) {
 
 static HANDLE launch(void) {
     WCHAR path[32768], cmd[96];
-    const WCHAR file[] = L"RefluxBridge.exe";
+    const WCHAR file[] = L"PukeyBridge.exe";
     DWORD len = GetModuleFileNameW(self, path, ARRAYSIZE(path));
     if (!len || len >= ARRAYSIZE(path)) return NULL;
     WCHAR *name = wcsrchr(path, L'\\');
@@ -48,8 +48,8 @@ static HANDLE launch(void) {
     si.lpAttributeList = HeapAlloc(GetProcessHeap(), 0, size);
     if (!si.lpAttributeList) goto done;
     if (InitializeProcThreadAttributeList(si.lpAttributeList, 1, 0, &size)) {
-        swprintf(cmd, ARRAYSIZE(cmd), L"RefluxBridge.exe --parent %lu --pipe %llu",
-                 GetCurrentProcessId(), (unsigned long long)(ULONG_PTR)reader);
+        swprintf(cmd, ARRAYSIZE(cmd), L"%ls --parent %lu --pipe %llu",
+                 file, GetCurrentProcessId(), (unsigned long long)(ULONG_PTR)reader);
         if (SetHandleInformation(reader, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT) &&
             UpdateProcThreadAttribute(si.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
                                       &reader, sizeof(reader), NULL, NULL) &&
@@ -70,7 +70,7 @@ done:
 
 struct lua_State;
 // Called once by Link.new, including Lua reloads in a still-running game.
-__declspec(dllexport) int reflux_begin(struct lua_State *unused) {
+__declspec(dllexport) int pukey_begin(struct lua_State *unused) {
     (void)unused;
     AcquireSRWLockExclusive(&lock);
     if (writer) CloseHandle(writer);
@@ -82,7 +82,7 @@ __declspec(dllexport) int reflux_begin(struct lua_State *unused) {
     return 0;
 }
 
-__declspec(dllexport) int reflux_launch(struct lua_State *unused) {
+__declspec(dllexport) int pukey_launch(struct lua_State *unused) {
     (void)unused;
     AcquireSRWLockExclusive(&lock);
     if (child && WaitForSingleObject(child, 0) == WAIT_OBJECT_0) {

@@ -72,7 +72,7 @@ function M.load(path)
             -- Valid legacy values are intentionally ignored, regardless of value.
             if v ~= "true" and v ~= "false" then return M.defaults(), true end
         elseif k == "language" then
-            -- Previous builds fell back to Russian for unknown language IDs.
+            -- Preserve the fallback for unrecognized language IDs.
             cfg.language = valid(k,v) and v or "ru"
         else
             if type(defaults[k]) == "number" then v = math.tointeger(v)
@@ -83,7 +83,7 @@ function M.load(path)
             cfg[k] = v
         end
     end
-    cfg.language = cfg.language or "ru" -- settings through 0.1.18
+    cfg.language = cfg.language or "ru" -- existing files without a language key
     for k in pairs(defaults) do if cfg[k] == nil then return M.defaults(), true end end
     if cfg.low > cfg.high or cfg.menuKey == cfg.stopKey then return M.defaults(), true end
     cfg.wave = false -- accept old booleans without resetting other preferences

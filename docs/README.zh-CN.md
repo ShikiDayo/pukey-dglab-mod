@@ -20,7 +20,7 @@
 需要 Steam 版游戏，支持 Windows x64 和使用 Steam Proton 的 Linux。要控制实体设备，还需要一台郊狼 3.0 和装有 DG-LAB 应用的手机。手机和电脑须连接到同一可信局域网。
 
 1. 关闭游戏和桥接程序，备份存档。在 Steam 中选择**管理 → 浏览本地文件**，确认该目录下有 `PUKEY_GODDESS_SHOT_TRICK/Binaries/Win64/`。
-2. 只选**一个**压缩包，解压到 **Steam 打开的游戏根目录**，而不是 `Win64`。如果 `Win64` 中既没有 `dwmapi.dll` 也没有 `ue4ss/`，请用 `…-win64.zip`；如果已安装 UE4SS 4.0.0，请用 `…-mod-only.zip`。不要覆盖其他加载器。更新时保留 `ue4ss/Mods/RefluxDGLab/settings.ini`，同时替换模组的脚本、DLL 和 EXE。
+2. 只选**一个**压缩包，解压到 **Steam 打开的游戏根目录**，而不是 `Win64`。如果 `Win64` 中既没有 `dwmapi.dll` 也没有 `ue4ss/`，请用 `…-win64.zip`；如果已安装 UE4SS 4.0.0，请用 `…-mod-only.zip`。不要覆盖其他加载器。更新时保留 `ue4ss/Mods/PukeyDGLab/settings.ini`，同时替换模组的脚本、DLL 和 EXE。
 3. 使用 Proton 时，在 Steam 启动选项中填写 `WINEDLLOVERRIDES="dwmapi=n,b" %command%`。如已有 DLL 覆盖设置，请合并并只保留一个 `%command%`。Windows 用户可照常启动游戏。
 
 ## 连接与操作

@@ -82,8 +82,9 @@ function RegisterLoadMapPreHook(fn) pre=fn end
 function RegisterLoadMapPostHook(fn) post=fn end
 function LoopInGameThreadWithDelay(ms,fn) assert(ms==50); loop=fn end
 package.loadlib=function(lib,fn)
-    if fn=='reflux_begin' then return function() begins=begins+1 end end
-    assert(lib==dir..'RefluxLaunch.dll' and fn=='reflux_launch')
+    assert(lib==dir..'PukeyLaunch.dll')
+    if fn=='pukey_begin' then return function() begins=begins+1 end end
+    assert(fn=='pukey_launch')
     return function() launches=launches+1 end
 end
 local panel,view,dispatch,lastKey={}
@@ -270,7 +271,10 @@ end
 -- Focus state changes readiness and presentation, not action vocabulary or
 -- game telemetry. Resume is a tick on a fresh challenge; the bridge owns it.
 local transcript,realprint={},print
-print=function(line) transcript[#transcript+1]=line end
+print=function(line)
+    assert(line:find('[PUKEY DG-LAB] ',1,true)==1, 'unexpected mod log prefix')
+    transcript[#transcript+1]=line
+end
 local function logged(fragment) return table.concat(transcript):find(fragment,1,true) end
 local function focusStatus(n,armed,epoch,focus,reason)
     status(n,armed,epoch,focus)

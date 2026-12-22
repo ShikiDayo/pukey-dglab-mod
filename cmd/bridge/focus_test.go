@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"reflux/internal/device"
+	"github.com/ShikiDayo/pukey-dglab-mod/internal/device"
 )
 
 func watchWindow(b *bridge, now time.Time) *uint32 {

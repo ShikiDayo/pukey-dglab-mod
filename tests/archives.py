@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 BASE = 'PUKEY_GODDESS_SHOT_TRICK/Binaries/Win64/'
-MOD = BASE + 'ue4ss/Mods/RefluxDGLab/'
+MOD = BASE + 'ue4ss/Mods/PukeyDGLab/'
 SCRIPTS = ('main', 'game', 'link', 'settings', 'panel', 'panel_state',
            'panel_umg', 'i18n', 'panel_i18n')
 NOTICES = {
@@ -24,10 +24,10 @@ def require(ok, message):
 
 
 def verify(path, loader, lua):
-    files = {MOD + 'enabled.txt': b'# RefluxDGLab\n', MOD + 'LICENSE': Path('LICENSE').read_bytes()}
+    files = {MOD + 'enabled.txt': b'# PukeyDGLab\n', MOD + 'LICENSE': Path('LICENSE').read_bytes()}
     require(files[MOD + 'LICENSE'].startswith(b'MIT License\n') and
             b'THE SOFTWARE IS PROVIDED "AS IS"' in files[MOD + 'LICENSE'], 'Missing MIT terms')
-    for binary in ('RefluxBridge.exe', 'RefluxLaunch.dll'):
+    for binary in ('PukeyBridge.exe', 'PukeyLaunch.dll'):
         files[MOD + binary] = (Path('build') / binary).read_bytes()
     for name in SCRIPTS:
         script = f'Scripts/{name}.lua'
@@ -37,7 +37,7 @@ def verify(path, loader, lua):
             for name in ('dwmapi.dll', 'ue4ss/UE4SS.dll', 'ue4ss/UE4SS-settings.ini',
                          'ue4ss/LICENSE', 'ue4ss/UE4SS_SDK_Backends/UE4SS.json'):
                 files[BASE + name] = original.read(name)
-        files[BASE + 'ue4ss/Mods/mods.txt'] = b'RefluxDGLab : 1\r\n'
+        files[BASE + 'ue4ss/Mods/mods.txt'] = b'PukeyDGLab : 1\r\n'
 
     with ZipFile(path) as archive, TemporaryDirectory() as tmp:
         names = archive.namelist()

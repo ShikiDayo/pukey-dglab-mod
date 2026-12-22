@@ -361,8 +361,8 @@ do
     eq(f:tick("unknown", "player_world", 2).preview.current, 5)
 end
 
--- Regression: actors=foreign/- used to abort before reading 6/16.
--- GetWorld disagrees even when a unique local main has a Player reference.
+-- A unique local main can reference a Player with a different GetWorld.
+-- Keep the meter available for preview without authorizing output.
 do
     local f = fixture()
     local player, bartender = f.main.Player, f.main.Bartender
@@ -409,7 +409,7 @@ do
     f:tick("playing", "active", 1)
 end
 
--- 7/16 in the real game with no direct world: display only until both
+-- Without a direct world, the meter is display-only until both
 -- participants and GAS are positively linked to the local world.
 do
     local f = fixture()
@@ -490,16 +490,15 @@ do
     f:tick("unknown", "no_world")
 end
 
--- Proton trace: matching PC, different reported World, solo bust during a
--- nested toast. The old log did NOT tell us which other stages were active.
+-- A solo bartender bust during a nested toast confirms a win.
 local settings = require("settings")
 local cfg = settings.defaults()
 cfg.limitA,cfg.limitB,cfg.low,cfg.high,cfg.duration,cfg.interval,cfg.loss = 10,100,80,100,20,400,"each"
 
 local function victory(current, max)
     local f = fixture()
-    -- In the recording the Player reported another World, but both contexts
-    -- resolved the very same local GameState. Preserve that proof as well.
+    -- The Player reports another World, but both contexts resolve the
+    -- same local GameState and share the player controller.
     f.lp.kind = "World"
     f.main.Player.world, f.main.Player.controller = f.lp, f.pc
     local gs = f.object()
@@ -607,8 +606,8 @@ local function unloadAtBar()
     return f
 end
 
--- 05:36:56: confirmed BustBartender at 8/16, then 8/17 with the flag still set;
--- no active GA with 6 local ASCs, then the old ASC unloads (5 local ASCs).
+-- The bar can retain a bust flag after the last ability ends. Six local
+-- ASCs remain until the old round's component unloads, leaving five.
 local function stickyBar(f, playerLost)
     f:widget("WB_SearchMode_C", true)
     f.p.AlcoholMax = 17
@@ -761,7 +760,7 @@ local function confirmedEmptyWinBar()
 end
 
 -- Regression: after a win at 5/17 and ~23s of result observation, the
--- unloaded bar stays empty across a 16s log interval (>0.5s between polls).
+-- unloaded bar stays empty across a 16s gap (>0.5s between polls).
 -- Recheck at 133ms, then bind a new ASC at 0/17 or with a drink from the bar.
 do
     for _, entry in ipairs({{0, {16}, false}, {1, {0.501, 0.6}, true}, {5, {0.6, 1.5, 0.501}, false}, {16, {0.6}, false}}) do
@@ -1091,12 +1090,12 @@ local function restart(f, keepASC)
         f.main.Bartender = f.object { DrinkerStatus = f.b }
     end
     f:set("Start")
-    f.items[3] = nil -- the trace had only Start and an unrelated active spec
+    f.items[3] = nil -- only Start and an unrelated active spec remain
     f.p.AlcoholCurrent = 0
 end
 
--- Neither observed draw replay showed the bar. The changed sources were not
--- logged, so exercise both ASC and actor/stat renewal within the same game.
+-- A direct draw replay can skip the bar. Exercise both ASC and actor/stat
+-- renewal within the same game.
 for _, viaGameState in ipairs({false, true}) do
     local f, policy = fixture(), settings.defaults()
     policy.loss = "each"

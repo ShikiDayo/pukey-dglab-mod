@@ -19,8 +19,8 @@ test:
 
 win64:
 	mkdir -p build
-	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=readonly -buildvcs=false -trimpath -ldflags '-s -w -H windowsgui' -o build/RefluxBridge.exe ./cmd/bridge
-	$(WINCC) -std=c11 -O2 -Wall -Wextra -Werror -s -shared -Wl,--no-insert-timestamp -o build/RefluxLaunch.dll native/launch.c -lbcrypt
+	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=readonly -buildvcs=false -trimpath -ldflags '-s -w -H windowsgui' -o build/PukeyBridge.exe ./cmd/bridge
+	$(WINCC) -std=c11 -O2 -Wall -Wextra -Werror -s -shared -Wl,--no-insert-timestamp -o build/PukeyLaunch.dll native/launch.c -lbcrypt
 
 mod-only: win64
 	python3 tools/package.py

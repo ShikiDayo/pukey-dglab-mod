@@ -87,8 +87,8 @@ local function origin(o, s, role)
     return "foreign"
 end
 
--- The 27430232 player may report a different outer World, even during a live
--- toast. Require the engine to resolve the same *world-local* GameState too.
+-- The player can report a different outer World during a toast. Require
+-- both contexts to resolve the same world-local GameState.
 local function playerContext(s, pc, player)
     local here = s.gs:GetGameState(pc)
     local other = s.gs:GetGameState(player)

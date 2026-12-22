@@ -8,8 +8,8 @@ Game → UE4SS / Lua ⇄ local Go bridge ⇄ DG-LAB app ⇄ Coyote 3.0
 ## Components
 
 - [Lua](../mod/Scripts/) reads the round, outcome and intoxication. It distinguishes missing data from an idle game. The panel and HUD show the bridge’s status, not just Lua’s preview. Only preferences are saved, never permission to start.
-- [The launcher DLL](../native/launch.c) starts the adjacent Win64 bridge and passes pairing IDs through an inherited pipe. Reloading the mod rotates those IDs; closing the server alone does not. Restart the game if a QR code leaks.
-- [The bridge](../cmd/bridge/) checks the foreground window and exchanges snapshots and commands with Lua. Each reply must match the current session and turn. An epoch change invalidates earlier requests. Opening the panel does not open a network listener.
+- [PukeyLaunch.dll](../native/launch.c) starts the adjacent Win64 bridge and passes pairing IDs through an inherited pipe. Reloading the mod rotates those IDs; closing the server alone does not. Restart the game if a QR code leaks.
+- [PukeyBridge.exe](../cmd/bridge/) checks the foreground window and exchanges snapshots and commands with Lua. Each reply must match the current session and turn. An epoch change invalidates earlier requests. Opening the panel does not open a network listener.
 - [The controller](../internal/device/) owns the WebSocket server and device state. It takes the latest eligible target rather than queuing past levels. App reports flow back to the HUD through the bridge. They are not measurements of physical output.
 
 ## Limits and session state

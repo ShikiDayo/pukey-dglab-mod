@@ -42,7 +42,7 @@ if [[ $1 == proton ]]; then
 else
     run() { shift; "$@" </dev/null; }
 fi
-mod='PUKEY_GODDESS_SHOT_TRICK/Binaries/Win64/ue4ss/Mods/RefluxDGLab/'
+mod='PUKEY_GODDESS_SHOT_TRICK/Binaries/Win64/ue4ss/Mods/PukeyDGLab/'
 for kind in win64 mod-only; do
     game="$work/Mock Game $kind"
     unzip -q "dist/PUKEY-DG-LAB-$version-$kind.zip" -d "$game"
@@ -60,8 +60,8 @@ for kind in win64 mod-only; do
 done
 probe="$work/Pairing Probe"
 mkdir "$probe"
-cp "$game/${mod}RefluxLaunch.dll" "$probe/"
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go test -mod=readonly -c -o "$probe/RefluxBridge.exe" ./cmd/bridge
+cp "$game/${mod}PukeyLaunch.dll" "$probe/"
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go test -mod=readonly -c -o "$probe/PukeyBridge.exe" ./cmd/bridge
 run 25 "$work/lua54.exe" tests/pairing.lua "$probe/"
 printf 'DLL pairing: stable across children, rotated on mod reload\n'
 if [[ ${PRESSURE:-0} == 1 ]]; then

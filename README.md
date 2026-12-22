@@ -20,7 +20,7 @@
 You need the Steam game on Windows x64 or Linux with Steam Proton. For device control, use one Coyote 3.0 and the DG-LAB app on a phone on the same trusted LAN as your PC.
 
 1. Close the game and bridge, back up your saves and open **Steam → Manage → Browse local files**. Check `PUKEY_GODDESS_SHOT_TRICK/Binaries/Win64/` inside that folder.
-2. Extract **one** ZIP into the **root opened by Steam**, not into `Win64`. Choose `…-win64.zip` if neither `dwmapi.dll` nor `ue4ss/` is present, or `…-mod-only.zip` if you already have UE4SS 4.0.0. Do not overwrite another loader. When updating, keep `ue4ss/Mods/RefluxDGLab/settings.ini` and replace the mod’s scripts, DLL and EXE together.
+2. Extract **one** ZIP into the **root opened by Steam**, not into `Win64`. Choose `…-win64.zip` if neither `dwmapi.dll` nor `ue4ss/` is present, or `…-mod-only.zip` if you already have UE4SS 4.0.0. Do not overwrite another loader. When updating, keep `ue4ss/Mods/PukeyDGLab/settings.ini` and replace the mod’s scripts, DLL and EXE together.
 3. On Proton, use `WINEDLLOVERRIDES="dwmapi=n,b" %command%` in Steam launch options. Merge it with any existing overrides; keep just one `%command%`. On Windows, launch as usual.
 
 ## Connect and control

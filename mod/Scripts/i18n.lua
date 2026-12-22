@@ -32,7 +32,7 @@ end
 -- source as both the lookup key and its own translation, not as a format string.
 local messages = {
     ["Предпросмотр"] = {"Calculation only", "仅计算", "Только расчёт"},
-    ["Не удалось загрузить RefluxLaunch.dll"] = {"Could not load RefluxLaunch.dll", "无法加载 RefluxLaunch.dll"},
+    ["Не удалось загрузить PukeyLaunch.dll"] = {"Could not load PukeyLaunch.dll", "无法加载 PukeyLaunch.dll"},
     ["Запуск контроллера…"] = {"Starting bridge…", "正在启动桥接程序…"},
     ["Нет ответа контроллера. Проверьте права на запись"] = {"Bridge not responding. Check write permissions", "桥接程序无响应，请检查写入权限"},
     ["Проверка связи…"] = {"Checking connection…", "正在检查连接…"},

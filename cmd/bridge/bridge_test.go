@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"reflux/internal/device"
+	"github.com/ShikiDayo/pukey-dglab-mod/internal/device"
 )
 
 type fake struct {
@@ -125,6 +125,7 @@ func mailbox(t *testing.T) (*bridge, *fake, time.Time) {
 	b := newBridge(stub{d})
 	b.focus = focusMonitor{parent: 17, foregroundPID: func() uint32 { return 17 }}
 	t.Cleanup(b.shutdown)
+	// Synthetic private addresses exercise automatic LAN interface selection.
 	b.list = func() []string { return []string{"192.168.10.11", "10.10.10.2"} }
 	now := time.Now()
 	b.clock = func() time.Time { return now }

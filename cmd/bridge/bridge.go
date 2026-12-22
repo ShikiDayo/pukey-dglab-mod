@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ShikiDayo/pukey-dglab-mod/internal/device"
 	qrcode "github.com/skip2/go-qrcode"
-	"reflux/internal/device"
 )
 
 const (

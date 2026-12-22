@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"time"
 
-	"reflux/internal/device"
+	"github.com/ShikiDayo/pukey-dglab-mod/internal/device"
 )
 
 // Only the numeric handle travels on the command line. The DLL keeps the

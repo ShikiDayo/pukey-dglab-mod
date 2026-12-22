@@ -124,23 +124,23 @@ local function encode(status,c,g,phase,action)
 end
 
 local function entry(dir,name)
-    local ok,fn = pcall(package.loadlib,dir.."RefluxLaunch.dll",name)
+    local ok,fn = pcall(package.loadlib,dir.."PukeyLaunch.dll",name)
     if ok then return fn end
 end
 
 function Link.new(dir)
     -- This object survives map hooks and bridge standby. A new mod instance
     -- must retire the old pipe even if Lua has kept the DLL loaded.
-    local begin = entry(dir,"reflux_begin")
+    local begin = entry(dir,"pukey_begin")
     if begin then begin() end
     return setmetatable({dir=dir,status=offline(),misses=0,initialized=begin~=nil}, Link)
 end
 
 function Link:launch()
     if not self.launcher then
-        local fn = self.initialized and entry(self.dir,"reflux_launch")
+        local fn = self.initialized and entry(self.dir,"pukey_launch")
         if not fn then
-            self.status = offline("Не удалось загрузить RefluxLaunch.dll",self.status.uncertain)
+            self.status = offline("Не удалось загрузить PukeyLaunch.dll",self.status.uncertain)
             return false
         end
         self.launcher = fn

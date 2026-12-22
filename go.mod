@@ -1,4 +1,4 @@
-module reflux
+module github.com/ShikiDayo/pukey-dglab-mod
 
 go 1.23
 
