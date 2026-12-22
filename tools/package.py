@@ -6,7 +6,7 @@ import subprocess
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-VERSION = 'dev'  # Set to the reviewed version (without the v prefix) before tagging.
+VERSION = '0.1.0-beta.1'  # Set to the reviewed version (without the v prefix) before tagging.
 BASE = 'PUKEY_GODDESS_SHOT_TRICK/Binaries/Win64/'
 MOD = BASE + 'ue4ss/Mods/PukeyDGLab/'
 LOADER_HASH = '251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45'
