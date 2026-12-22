@@ -1,4 +1,4 @@
-name: Build archives for review
+name: Build archives (manual) or publish (new tag)
 on:
   push:
     tags: ['v*']
@@ -7,19 +7,29 @@ permissions:
   contents: read
 jobs:
   package:
+    if: github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Require a version tag matching the source
-        id: tag
+      - name: Check version and require release notes for tag pushes
+        id: source
         run: |
           version=$(python3 -B -c 'from tools.package import VERSION; print(VERSION)')
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]
-          [[ "$GITHUB_REF" == "refs/tags/v$version" ]]
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]
+            [[ "$GITHUB_REF" == "refs/tags/v$version" ]]
+            test -s ".github/releases/v$version.md"
+          else
+            [[ "$version" =~ ^[0-9A-Za-z][0-9A-Za-z.-]*$ ]]
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/check
       - name: Fetch UE4SS and verify the original archive before extraction
         run: |
@@ -31,10 +41,46 @@ jobs:
           GOPROXY: 'off'
         run: make reproducible UE4SS=build/UE4SS.zip
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        id: upload
         with:
-          name: PUKEY-DG-LAB-${{ steps.tag.outputs.version }}
+          name: PUKEY-DG-LAB-${{ steps.source.outputs.version }}
           if-no-files-found: error
           path: |
-            dist/PUKEY-DG-LAB-${{ steps.tag.outputs.version }}-mod-only.zip
-            dist/PUKEY-DG-LAB-${{ steps.tag.outputs.version }}-win64.zip
+            dist/PUKEY-DG-LAB-${{ steps.source.outputs.version }}-mod-only.zip
+            dist/PUKEY-DG-LAB-${{ steps.source.outputs.version }}-win64.zip
             dist/SHA256SUMS
+
+  publish:
+    needs: package
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact }}
+          merge-multiple: true
+          path: dist
+      - name: Publish the verified build as github-actions[bot]
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ needs.package.outputs.commit }}
+        run: |
+          tag=$GITHUB_REF_NAME
+          base="PUKEY-DG-LAB-${tag#v}"
+          files=("$base-mod-only.zip" "$base-win64.zip")
+          sha256sum "${files[@]}" | cmp - SHA256SUMS
+          [[ "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" == "$COMMIT" ]]
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GH_REPO/contents/.github/releases/$tag.md?ref=$COMMIT" > notes.md
+          test -s notes.md
+          flags=()
+          if [[ "$tag" == *-* ]]; then
+            flags+=(--prerelease --latest=false)
+          fi
+          gh release create "$tag" --verify-tag --title "PUKEY DG-LAB $tag" \
+            --notes-file notes.md "${flags[@]}" "${files[@]}" SHA256SUMS

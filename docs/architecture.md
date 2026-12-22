@@ -36,7 +36,13 @@ make package UE4SS=/path/to/UE4SS_v4.0.0.zip
 
 Only the full build needs the original [UE4SS 4.0.0 release ZIP](https://github.com/UE4SS-RE/RE-UE4SS/releases/tag/v4.0.0). The [packager](../tools/package.py) checks its SHA-256. Both ZIPs include the mod’s [MIT license](../LICENSE) and separate Go, Gorilla WebSocket and go-qrcode notices. The full ZIP also includes the loader’s license. The banner is not packaged.
 
-The [archive checks](../tests/archives.py) verify the exact file set and run Lua tests against extracted modules. `make reproducible UE4SS=…` builds twice and compares SHA-256 sums in the same toolchain. [CI](../.github/workflows/ci.yml) runs tests and the mod-only build. The [tag workflow](../.github/workflows/release.yml) requires `v` plus the reviewed `VERSION`, repeats CI and uploads the two ZIPs and `SHA256SUMS` for review. It does not publish releases.
+The [archive checks](../tests/archives.py) verify the exact file set and run Lua tests against extracted modules. `make reproducible UE4SS=…` builds twice and compares SHA-256 sums in the same toolchain. [CI](../.github/workflows/ci.yml) runs tests and the mod-only build on pull requests and pushes to `main`.
+
+### Review and publication
+
+- **Manual review:** run the [archive workflow](../.github/workflows/release.yml) on a branch or tag. It repeats CI and uploads both ZIPs and `SHA256SUMS` as a workflow artifact. A manual run never publishes a release.
+- **Publication:** set `VERSION` in the packager and commit the release description in `.github/releases/v<VERSION>.md`. Pushing a new matching tag, such as `v0.1.0-beta.1`, triggers a fresh build and **publishes automatically**. Tags with a suffix (e.g. `-beta.1` or `-rc.1`) create a pre-release, never Latest. A plain `vX.Y.Z` creates a stable release.
+- Only the publication job has write access. It checks the tag still points to the built commit, verifies the checksums and attaches that run’s ZIPs and `SHA256SUMS` as `github-actions[bot]`. It never uses a personal token or replaces an existing release.
 
 ### Optional Win64 smoke test
 
