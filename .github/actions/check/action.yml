@@ -1,0 +1,24 @@
+name: Test and build the standalone mod
+description: Prepare the Ubuntu toolchain, then run all checks offline
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+      with:
+        go-version: stable
+        cache: false
+    - name: Install build tools and fetch pinned Go modules
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends lua5.4 gcc-mingw-w64-x86-64 python3
+        go mod download
+        go mod verify
+        git diff --exit-code -- go.mod go.sum
+    - name: Test and verify mod-only ZIP
+      shell: bash
+      env:
+        GOPROXY: 'off'
+      run: |
+        make test
+        make mod-only

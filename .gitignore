@@ -1,0 +1,21 @@
+# Local research, third-party material, machine-specific paths
+/.local/
+/.env
+/build/
+/dist/
+*.log
+*.dmp
+*.sav
+*.dll
+*.exe
+*.zip
+*.pak
+*.utoc
+*.ucas
+__pycache__/
+bridge.lock
+frame.*
+status.txt
+status.tmp
+pair-*.png
+settings.ini*

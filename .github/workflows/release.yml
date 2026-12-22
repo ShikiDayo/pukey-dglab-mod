@@ -1,0 +1,40 @@
+name: Build archives for review
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Require a version tag matching the source
+        id: tag
+        run: |
+          version=$(python3 -B -c 'from tools.package import VERSION; print(VERSION)')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]
+          [[ "$GITHUB_REF" == "refs/tags/v$version" ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/check
+      - name: Fetch UE4SS and verify the original archive before extraction
+        run: |
+          curl --fail --location --retry 3 --output build/UE4SS.zip \
+            https://github.com/UE4SS-RE/RE-UE4SS/releases/download/v4.0.0/UE4SS_v4.0.0.zip
+          echo '251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45  build/UE4SS.zip' | sha256sum --check
+      - name: Build twice and compare verified archives
+        env:
+          GOPROXY: 'off'
+        run: make reproducible UE4SS=build/UE4SS.zip
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: PUKEY-DG-LAB-${{ steps.tag.outputs.version }}
+          if-no-files-found: error
+          path: |
+            dist/PUKEY-DG-LAB-${{ steps.tag.outputs.version }}-mod-only.zip
+            dist/PUKEY-DG-LAB-${{ steps.tag.outputs.version }}-win64.zip
+            dist/SHA256SUMS
