@@ -2,6 +2,8 @@
 
 **PUKEY DG-LAB** is a fan mod for [Drunken Goddess Reflux](https://store.steampowered.com/app/4150720/?l=english). It links the game to a Coyote 3.0 through the DG-LAB app and adjusts intensity as your character gets more or less drunk.
 
+**[Download the mod](https://github.com/ShikiDayo/pukey-dglab-mod/releases)**
+
 <p align="center"><img src="docs/assets/pukey-dglab-banner.jpg" width="480" alt="The mod in a nutshell"></p>
 
 > [!WARNING]
@@ -17,17 +19,42 @@
 
 ## Install
 
-You need the Steam game on Windows x64 or Linux with Steam Proton. For device control, use one Coyote 3.0 and the DG-LAB app on a phone on the same trusted LAN as your PC.
+Choose one ZIP from the [Releases page](https://github.com/ShikiDayo/pukey-dglab-mod/releases):
 
-1. Close the game and bridge, back up your saves and open **Steam → Manage → Browse local files**. Check `PUKEY_GODDESS_SHOT_TRICK/Binaries/Win64/` inside that folder.
-2. Extract **one** ZIP into the **root opened by Steam**, not into `Win64`. Choose `…-win64.zip` if neither `dwmapi.dll` nor `ue4ss/` is present, or `…-mod-only.zip` if you already have UE4SS 4.0.0. Do not overwrite another loader. When updating, keep `ue4ss/Mods/PukeyDGLab/settings.ini` and replace the mod’s scripts, DLL and EXE together.
-3. On Proton, use `WINEDLLOVERRIDES="dwmapi=n,b" %command%` in Steam launch options. Merge it with any existing overrides; keep just one `%command%`. On Windows, launch as usual.
+- **UE4SS already installed** — download `…-mod-only.zip`.
+- **No UE4SS installed** — download `…-win64.zip`. It includes UE4SS 4.0.0.
+
+Before installing, close the game and bridge and back up your saves. Do not overwrite another loader.
+
+### Windows x64
+
+1. Open the game folder. In Steam, right-click the game and select **Manage → Browse local files**.
+2. Extract the ZIP contents **into this folder**, not into `Win64`.
+3. Launch the game and press **F9** to open the mod menu.
+
+### Linux (Proton)
+
+1. In Steam, right-click the game and select **Manage → Browse local files**.
+2. Extract the ZIP contents **into the folder that opens**, not into `Win64`.
+3. In Steam, open the game's **Properties → General → Launch Options**.
+4. Paste this command:
+
+   ```text
+   WINEDLLOVERRIDES="dwmapi=n,b" %command%
+   ```
+
+   If you already use `WINEDLLOVERRIDES`, append `;dwmapi=n,b` inside the quotes. Keep only one `%command%`.
+5. Launch the game and press **F9** to open the mod menu.
+
+**When updating**, keep `ue4ss/Mods/PukeyDGLab/settings.ini` and replace the mod’s scripts, DLL and EXE together.
 
 ## Connect and control
 
-1. **F9** opens the menu. Start with the server closed and try **Loss → Simulate without output**. The menu does not pause the game. Closing it does **not** stop output.
-2. Connect the Coyote to the DG-LAB app. Set conservative limits in the app and under **Limits** in the mod. Both mod limits default to zero.
-3. The mod currently controls **intensity only** and does not send custom waveforms. In the DG-LAB app on your phone, choose and start a pattern, keeping **the intensity of both channels A and B at zero**.
+To control a Coyote 3.0, install the DG-LAB app on your phone. Connect your phone and PC to the same trusted local network.
+
+1. **F9** opens the menu. (To try the mod without output, you can leave the server closed and select **Loss → Simulate without output**. The menu does not pause the game, and closing it **does not stop** output.)
+2. Connect the Coyote to the DG-LAB app. Set limits you're comfortable with in the app and under **Limits** in the mod. Both mod limits default to zero.
+3. The mod currently controls **intensity only** and does not send custom waveforms. In the DG-LAB app, make sure **the intensity of both channels A and B is zero**. **Unmute** only the channels you plan to use and start your chosen pattern without raising the intensity.
 4. In the mod, choose **Connection → Socket V4 → Open server** and scan the QR code in DG-LAB. Keep the code private and never expose the port to the internet.
 5. Wait for zero confirmation with the game in focus. **Start** grants permission for the session, even in the main menu. **On** can mean waiting; **Sending** means commands are being sent, not that physical output was measured. Output can resume automatically when valid game data returns.
 6. **F8** requests a stop and revokes permission when received. Check both channels in the app and **Close server** when done. If the status is unknown or a stop is pending, stop the device directly. F9 and F8 are the default keys.
